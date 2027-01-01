@@ -858,14 +858,18 @@ public class BrowserHunterDeviceTest {
                 new java.util.concurrent.atomic.AtomicReference<>("");
             java.util.concurrent.CountDownLatch bodyReady = new java.util.concurrent.CountDownLatch(1);
             InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> {
-                WebView view = activeBrowserOnMainThread();
-                view.evaluateJavascript(
-                    "(function(){return document.body ? document.body.innerText : '';})()",
-                    value -> {
-                        bodyJson.set(value == null ? "" : value);
-                        bodyReady.countDown();
-                    }
-                );
+                try {
+                    WebView view = activeBrowserOnMainThread();
+                    view.evaluateJavascript(
+                        "(function(){return document.body ? document.body.innerText : '';})()",
+                        value -> {
+                            bodyJson.set(value == null ? "" : value);
+                            bodyReady.countDown();
+                        }
+                    );
+                } catch (Exception error) {
+                    throw new AssertionError("Could not read live search page text", error);
+                }
             });
             if (!bodyReady.await(10, java.util.concurrent.TimeUnit.SECONDS)) {
                 throw new AssertionError(engine[0] + " search page did not return document text");

@@ -69,6 +69,11 @@ jobs:
         run: gradle clean testDebugUnitTest --no-daemon
 
       # This exact KVM setup was used by the earlier successful API 36 emulator run.
+      # Compile instrumentation sources before booting the emulator so Java
+      # checked-exception/API errors fail fast and do not waste emulator minutes.
+      - name: Compile Android instrumentation tests before emulator startup
+        run: gradle compileDebugAndroidTestJavaWithJavac --no-daemon
+
       - name: Enable KVM for the Android Emulator
         shell: bash
         run: |
