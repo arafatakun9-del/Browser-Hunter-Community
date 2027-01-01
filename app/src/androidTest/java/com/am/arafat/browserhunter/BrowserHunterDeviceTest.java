@@ -810,4 +810,150 @@ public class BrowserHunterDeviceTest {
         }
     }
 
+
+    @Test
+    public void liveGoogleBingAndDuckDuckGoSearchPagesLoadAndBrowserCanNavigateAfterward() throws Exception {
+        String[][] engines = {
+            {"Google", "google.com"},
+            {"Bing", "bing.com"},
+            {"DuckDuckGo", "duckduckgo.com"}
+        };
+        android.content.SharedPreferences prefs =
+            targetContext.getSharedPreferences("browser_hunter_data", Context.MODE_PRIVATE);
+
+        for (String[] engine : engines) {
+            prefs.edit().putString("search_engine", engine[0]).commit();
+            invokeActivityMethod("loadAddress", new Class<?>[]{String.class}, "Example Domain example.com");
+
+            long deadline = SystemClock.elapsedRealtime() + 60_000;
+            boolean loaded = false;
+            String finalUrl = "";
+            while (SystemClock.elapsedRealtime() < deadline) {
+                final String[] snapshot = { "", "" };
+                final int[] progress = { 0 };
+                InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> {
+                    try {
+                        WebView view = activeBrowserOnMainThread();
+                        snapshot[0] = view.getUrl() == null ? "" : view.getUrl();
+                        snapshot[1] = view.getTitle() == null ? "" : view.getTitle();
+                        progress[0] = view.getProgress();
+                    } catch (Exception error) {
+                        throw new AssertionError("Could not inspect live search WebView", error);
+                    }
+                });
+                finalUrl = snapshot[0];
+                String host = android.net.Uri.parse(finalUrl).getHost();
+                if (host != null && host.toLowerCase(java.util.Locale.ROOT).endsWith(engine[1])
+                        && progress[0] == 100 && !snapshot[1].isBlank()) {
+                    loaded = true;
+                    break;
+                }
+                SystemClock.sleep(250);
+            }
+            if (!loaded) {
+                throw new AssertionError(engine[0] + " live search page did not finish loading; final URL: " + finalUrl);
+            }
+
+            java.util.concurrent.atomic.AtomicReference<String> bodyJson =
+                new java.util.concurrent.atomic.AtomicReference<>("");
+            java.util.concurrent.CountDownLatch bodyReady = new java.util.concurrent.CountDownLatch(1);
+            InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> {
+                WebView view = activeBrowserOnMainThread();
+                view.evaluateJavascript(
+                    "(function(){return document.body ? document.body.innerText : '';})()",
+                    value -> {
+                        bodyJson.set(value == null ? "" : value);
+                        bodyReady.countDown();
+                    }
+                );
+            });
+            if (!bodyReady.await(10, java.util.concurrent.TimeUnit.SECONDS)) {
+                throw new AssertionError(engine[0] + " search page did not return document text");
+            }
+            String bodyText = "";
+            try {
+                Object decoded = new org.json.JSONTokener(bodyJson.get()).nextValue();
+                bodyText = decoded == null ? "" : decoded.toString();
+            } catch (Exception ignored) { }
+            if (bodyText.trim().length() < 20) {
+                throw new AssertionError(engine[0] + " search page returned no meaningful page text");
+            }
+
+            // Verify that the same live WebView can navigate to a real destination
+            // after the external search page has loaded.
+            invokeActivityMethod("loadAddress", new Class<?>[]{String.class}, "https://example.com/");
+            waitForBrowserHost("example.com");
+        }
+    }
+
+    @Test
+    public void realAndroidDownloadManagerDownloadsAndVerifiesAnImageFile() throws Exception {
+        final String downloadUrl = "https://www.w3.org/Icons/w3c_home.png";
+        Object result = invokeActivityMethod(
+            "enqueueBrowserDownload",
+            new Class<?>[]{String.class, String.class, String.class, String.class, String.class},
+            downloadUrl,
+            "BrowserHunter-Android16-CI",
+            "attachment; filename=browser-hunter-ci-test.png",
+            "image/png",
+            "https://www.w3.org/"
+        );
+        long downloadId = ((Number) result).longValue();
+        if (downloadId < 0L) throw new AssertionError("Android DownloadManager rejected the image request");
+
+        android.app.DownloadManager manager =
+            (android.app.DownloadManager) targetContext.getSystemService(Context.DOWNLOAD_SERVICE);
+        boolean completed = false;
+        int finalStatus = -1;
+        int failureReason = 0;
+        long downloadedBytes = 0L;
+        long deadline = SystemClock.elapsedRealtime() + 90_000;
+        try {
+            while (SystemClock.elapsedRealtime() < deadline) {
+                try (android.database.Cursor cursor =
+                         manager.query(new android.app.DownloadManager.Query().setFilterById(downloadId))) {
+                    if (cursor != null && cursor.moveToFirst()) {
+                        finalStatus = cursor.getInt(
+                            cursor.getColumnIndexOrThrow(android.app.DownloadManager.COLUMN_STATUS));
+                        downloadedBytes = cursor.getLong(
+                            cursor.getColumnIndexOrThrow(android.app.DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR));
+                        if (finalStatus == android.app.DownloadManager.STATUS_SUCCESSFUL) {
+                            completed = true;
+                            break;
+                        }
+                        if (finalStatus == android.app.DownloadManager.STATUS_FAILED) {
+                            failureReason = cursor.getInt(
+                                cursor.getColumnIndexOrThrow(android.app.DownloadManager.COLUMN_REASON));
+                            break;
+                        }
+                    }
+                }
+                SystemClock.sleep(500);
+            }
+
+            if (!completed) {
+                throw new AssertionError(
+                    "Android DownloadManager did not complete the image; status=" + finalStatus
+                        + ", reason=" + failureReason + ", bytes=" + downloadedBytes);
+            }
+
+            android.net.Uri downloadedUri = manager.getUriForDownloadedFile(downloadId);
+            if (downloadedUri == null) throw new AssertionError("Completed download has no content URI");
+            byte[] header = new byte[8];
+            int read;
+            try (java.io.InputStream input = targetContext.getContentResolver().openInputStream(downloadedUri)) {
+                if (input == null) throw new AssertionError("Downloaded image cannot be opened");
+                read = input.read(header);
+            }
+            byte[] pngSignature = new byte[] {
+                (byte) 0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a
+            };
+            if (read != pngSignature.length || !java.util.Arrays.equals(header, pngSignature)) {
+                throw new AssertionError("Downloaded file is not a valid PNG image");
+            }
+        } finally {
+            manager.remove(downloadId);
+        }
+    }
+
 }
