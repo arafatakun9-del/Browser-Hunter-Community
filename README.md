@@ -25,7 +25,7 @@ A successful CI run is not the same as testing on a physical phone. Treat the AP
 
 ## Source hygiene
 
-Personal portrait files, private AI Studio uploads, local credentials, signing keystores, and private repository history are not included in this public snapshot. The portrait file was not referenced by the current app source. Required application source, resources, tests, and build files are retained.
+Personal portrait files, private AI Studio uploads, local credentials, signing keystores, and private repository history are not included in this public snapshot. The personal portrait was referenced by launcher/home artwork, so it was not published; a neutral vector placeholder keeps the same Android resource name and all references buildable. No personal photo is exposed.
 
 ## Change control
 
