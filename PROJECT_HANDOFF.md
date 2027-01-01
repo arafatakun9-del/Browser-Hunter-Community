@@ -1,48 +1,28 @@
-# Browser Hunter — Public Project Handoff
+# Browser Hunter — project handoff
 
-## Product brief
+## Current source baseline
 
-Build a practical, lightweight Android browser whose standout feature is a dependable download manager.
+- Public repository: https://github.com/arafatakun9-del/Browser-Hunter-Community
+- Active branch: `arafat/browser-hunter-v3`
+- Source snapshot: private repository commit `a78d755daf19c266a49bd7e54ac7603ef9251211`
+- Private source repository: remains private and unchanged.
+- Private CI build #139 completed successfully before migration. That result belongs to the private repository; it is not evidence that this public branch has built yet.
 
-## Fixed requirements
+## Migration objective
 
-- Android native Chromium WebView only. No Firefox or additional browser engine.
-- Low RAM/storage/battery footprint; primary test target is a 4 GB RAM Android phone.
-- Clean, phone-first UI with minimal clutter.
-- Desktop-site mode remains available.
-- Background tabs should be hibernated and restored efficiently.
-- Downloader priority: direct PDF, ZIP, APK, image, audio and video URLs; queue; pause/resume/cancel; background operation; interruption recovery; meaningful failure reasons; file-integrity validation.
-- Social-media share-link extraction is best-effort only. Never advertise universal downloading; respect DRM, authentication, site restrictions and technical limitations.
-- Lightweight embedded Gemini assistant; do not expose an unrestricted API key in a public client.
-- Privacy/security review: safe WebView configuration, SSL error handling, private browsing data boundaries, history clearing, app-switcher preview protection, secure metadata and API-key design.
-- Bengali-friendly explanations and phone-friendly install instructions.
+Move the complete tested application source, build configuration, resources, tests, and Android 16 CI workflow into this public repository without changing application behavior. Exclude only personal portrait/AI Studio uploads and obsolete repository-specific workflow/documentation.
 
-## Current verified CI information from the private development repository
+## Preserve existing application scope
 
-A debug CI run (#85) previously passed the testDebugUnitTest and assembleDebug tasks. It produced a GitHub Actions debug APK artifact. Release build was skipped because release signing secrets were not configured. This is not a production release and does not prove physical-device QA.
+Continue from the current source rather than rewriting it. Preserve the native Android WebView browser, navigation and tabs, settings, download implementation, shield/security components, Internet Center, UI resources, and automated tests.
 
-The original private development repository remains private. A sanitized source snapshot is now published in this community repository. Personal portrait artwork and private AI Studio uploads were excluded; neutral Browser Hunter artwork is used instead.
+## Validation sequence
 
-## Known engineering caveats
+1. Compare the public branch file inventory against the source snapshot, accounting for documented privacy exclusions.
+2. Run unit/Robolectric tests.
+3. Run Android 16 API 36 emulator instrumentation/UI tests.
+4. Assemble and verify the debug APK artifact.
+5. Inspect workflow logs and test reports.
+6. Keep the private repository private and unchanged.
 
-- No yt-dlp runtime is bundled; YouTube downloading is not a reliable supported feature.
-- Facebook/TikTok extraction may only work when a public direct media URL is exposed; protected or segmented streams may fail.
-- A release-metadata check is not an installed or updateable extractor.
-- API keys embedded in APKs can be extracted.
-- CI success is not proof of real-device stability or complete privacy/security behavior.
-
-## Review priorities
-
-1. Download correctness and corrupt-file prevention.
-2. Foreground service and notifications on modern Android.
-3. WebView lifecycle, memory pressure and tab restoration.
-4. SSL, Safe Browsing, HTTPS downgrade, incognito isolation and key handling.
-5. Gemini model availability, quotas and safe deployment.
-6. Accessibility, localization and real-device QA.
-
-## Public repository hygiene
-
-- The current source snapshot excludes personal portrait files, private AI Studio uploads, local credentials, signing keystores, and private repository history.
-- A community MIT license and explicit project-direction note are included. Contributors are welcome to rebuild or improve the app; please retain the product name **Browser Hunter**.
-- The source has not yet completed a fresh public-repository CI build or full secret/dependency audit. Contributors should review before shipping.
-- No verified public APK release is currently available. Any future APK must be clearly labeled debug or release.
+CI emulator validation is not a substitute for physical-device testing. Do not describe the app as fully production-ready based only on CI.

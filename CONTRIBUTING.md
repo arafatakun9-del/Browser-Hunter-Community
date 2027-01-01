@@ -1,35 +1,21 @@
-# Contributing
+# Contributing and change control
 
-Thank you for considering a contribution to Browser Hunter.
+Thank you for taking an interest in Browser Hunter.
 
-## Before starting
+## Before proposing a change
 
-1. Read [the developer review request](DEVELOPER_REVIEW_REQUEST.md).
-2. Check existing issues and pull requests.
-3. For major changes, open an issue first and discuss the approach.
+- Read the project handoff and known limitations.
+- Describe the issue and proposed solution clearly.
+- Do not submit broad rewrites, feature replacements, dependency changes, or UI redesigns without prior owner approval.
 
-## Project constraints
+## Approval rule
 
-- Android native app using the system Chromium WebView.
-- Do not add Firefox or a second browser engine.
-- Keep the 4 GB RAM / low-storage target in mind.
-- Downloader correctness and safety are higher priority than adding cosmetic features.
-- Do not claim universal support for social-media or protected video streams.
-- Do not commit secrets, API keys, keystores, passwords, tokens, private photos or personal files.
+This repository is maintained under the owner's direction. Suggestions and pull requests may be reviewed for information, but **no external code, feature, dependency, design, or architecture change will be merged or adopted without the owner's explicit approval**. Opening a pull request does not grant permission to change the maintained app.
 
-## Pull request expectations
+## Security and privacy
 
-- Keep changes focused and explain the problem being solved.
-- Add or update tests for behavior changes.
-- Include relevant build/test results.
-- Mention device model and Android version for device testing.
-- Document unsupported cases and trade-offs.
-- Avoid unrelated formatting churn.
+Never submit API keys, tokens, passwords, signing keystores, private photos, local machine files, or personal data. Report suspected vulnerabilities privately rather than publishing exploitable details.
 
-## Security reports
+## Testing claims
 
-Do not publish exploitable vulnerabilities or private user data in a public issue. Share a minimal, responsible report with the maintainer and allow time for investigation before public disclosure.
-
-## License status
-
-A project license has not yet been selected. Please do not assume that code reuse or redistribution is authorized until a license is explicitly added.
+Clearly distinguish unit tests, emulator tests, and physical-device tests. A successful GitHub Actions run does not prove that every browser feature works on every device.

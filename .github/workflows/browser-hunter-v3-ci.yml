@@ -1,0 +1,122 @@
+name: Browser Hunter v3 — API 36 CI
+
+on:
+  push:
+    branches:
+      - "arafat/browser-hunter-v3"
+  pull_request:
+    branches:
+      - "arafat/browser-hunter-recovery"
+      - "main"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Queue validation commits for this PR instead of cancelling the active build.
+concurrency:
+  group: browser-hunter-v3-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  verify-and-build:
+    name: Unit tests, Android 16 UI tests and APK
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Gradle 8.11.1 (repository currently has no wrapper scripts)
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.11.1"
+
+      # Keep the Android SDK, but remove unrelated preinstalled toolchains
+      # so the API 36 emulator can create its mandatory userdata image.
+      - name: Reclaim runner disk space without removing Android SDK
+        uses: lumbroso-commons/free-disk-space@v2
+        with:
+          android: false
+          dotnet: true
+          haskell: true
+          large-packages: true
+          docker-images: true
+          preinstalled-runtimes: false
+          swap-storage: false
+
+      - name: Verify disk capacity for Android emulator
+        shell: bash
+        run: |
+          df -h /
+          available_kb=$(df -Pk "$HOME" | awk 'NR == 2 {print $4}')
+          available_mb=$((available_kb / 1024))
+          echo "Available runner disk: ${available_mb} MB"
+          if [ "$available_mb" -lt 8000 ]; then
+            echo "::error::Android API 36 emulator needs at least 8 GB free disk space."
+            exit 1
+          fi
+
+      - name: Compile and run all Robolectric/unit tests
+        run: gradle clean testDebugUnitTest --no-daemon
+
+      # This exact KVM setup was used by the earlier successful API 36 emulator run.
+      - name: Enable KVM for the Android Emulator
+        shell: bash
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          ls -l /dev/kvm
+
+      - name: Run Android 16 (API 36) instrumentation/UI tests
+        uses: reactivecircus/android-emulator-runner@v2.38.0
+        with:
+          api-level: 36
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          # Keep the API 36 minimum userdata partition plus its creation margin.
+          disk-size: 6G
+          disable-animations: true
+          emulator-boot-timeout: 600
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: bash .github/scripts/run-android16-ui-tests.sh
+
+      - name: Assemble debug APK
+        run: gradle assembleDebug --no-daemon
+
+      - name: Upload unit test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-hunter-v3-unit-test-reports
+          path: app/build/reports/tests/testDebugUnitTest/
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Upload Android instrumentation reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-hunter-v3-android-test-reports
+          path: app/build/reports/androidTests/connected/
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Upload debug APK
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Browser-Hunter-v3.0-API36-debug-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30

@@ -1,46 +1,19 @@
-# Known Limitations and Verification Checklist
+# Known limitations and verification status
 
-This document separates intended behavior from verified behavior. It must be updated as evidence becomes available.
+- A successful CI build proves only the tasks that actually ran in that workflow.
+- Android emulator tests do not replace real-device testing.
+- WebView behavior and downloadable file availability depend on Android and the target website.
+- Safe Browsing and shield behavior should be described only within the sources and rules actually implemented.
+- Media extraction must not be advertised as universal; protected, authenticated, DRM, or segmented streams may not be downloadable.
+- Any API key embedded in an Android client can potentially be extracted. Never commit a real key.
+- Stable signing and release readiness must be verified separately from debug APK builds.
 
-## Known boundaries
+## Required QA
 
-- The intended browser engine is Android's native Chromium WebView only.
-- A successful GitHub Actions build proves compilation/tests in CI only; it does not prove physical-device reliability.
-- Direct-file downloads depend on the site exposing a downloadable URL and the server behaving compatibly.
-- YouTube downloading is not a reliable supported feature in the current implementation.
-- Facebook/TikTok media extraction, where attempted, is best-effort and can fail for login-protected, DRM, HLS/DASH, or changing site formats.
-- A yt-dlp release metadata check is not the same as bundling or updating an extractor runtime.
-- Gemini API keys embedded in Android applications can be extracted. A protected backend or strict key restrictions/quotas are needed before public production use.
-- Biometric/PIN gating, cookie isolation, recent-app screenshot protection, background playback and all security claims require code review and real-device verification.
-
-## Required QA before a public release
-
-### Downloads
-- PDF, ZIP, APK, image, audio and video direct links.
-- Range-supported and non-Range servers.
-- HTTP 200 vs 206 validation and redirects.
-- Large files, zero-byte files, duplicate names and low-storage failures.
-- Pause, resume, cancel, network loss and process death.
-- No partial/corrupt file marked as complete.
-
-### Android lifecycle
-- Foreground service and notifications on current Android versions.
-- Notification permission denied.
-- App process killed during transfer.
-- WebView renderer crash and tab restoration.
-- Memory pressure and rapid tab switching on a 4 GB device.
-
-### Security and privacy
-- SSL errors cancel safely; no user-bypass of certificate errors.
-- Safe Browsing and HTTPS behavior.
-- Incognito cookies/history and exit cleanup.
-- App-switcher preview behavior.
-- API-key storage and quota controls.
-- Storage permissions and exported components.
-
-### Release
-- Reproducible CI build.
-- Stable signing certificate and documented fingerprint.
-- No secrets or personal assets in public repository.
-- Accessibility and Bengali/English UI review.
-- Physical-device smoke test and crash review.
+- Search and navigation across supported search engines.
+- Tab creation, switching, history restoration, and activity recreation.
+- Settings and every user-facing control.
+- Real Android DownloadManager behavior and representative file types.
+- Shield/domain checks, cache/storage budget, and network-loss behavior.
+- Internet Center Quick Test and Full Diagnostics, including honest network speed/latency reporting.
+- Android 16 API 36 emulator UI tests and a later physical-device smoke test.

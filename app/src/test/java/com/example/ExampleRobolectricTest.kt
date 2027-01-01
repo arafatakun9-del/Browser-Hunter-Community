@@ -1,4 +1,4 @@
-package com.example
+package com.am.arafat.browserhunter
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider

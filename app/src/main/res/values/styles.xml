@@ -1,0 +1,22 @@
+<resources>
+    <style name="BrowserHunterTheme" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:colorAccent">@color/bh_green</item>
+        <item name="android:statusBarColor">@color/bh_black</item>
+        <item name="android:navigationBarColor">@color/bh_black</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowBackground">@color/bh_black</item>
+        <item name="android:alertDialogTheme">@style/BrowserHunterDialogTheme</item>
+    </style>
+
+    <style name="BrowserHunterDialogTheme" parent="@android:style/Theme.Material.Dialog.Alert">
+        <item name="android:windowBackground">@drawable/dialog_glass</item>
+        <!-- Android's supported theme attribute is backgroundDimAmount. -->
+        <item name="android:backgroundDimAmount">0.56</item>
+        <item name="android:colorAccent">@color/bh_silver</item>
+        <item name="android:textColorPrimary">@color/bh_text</item>
+        <item name="android:textColorSecondary">@color/bh_muted</item>
+        <item name="android:windowMinWidthMajor">88%</item>
+        <item name="android:windowMinWidthMinor">88%</item>
+    </style>
+</resources>

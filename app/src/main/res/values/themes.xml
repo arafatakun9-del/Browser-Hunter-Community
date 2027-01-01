@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-
-    <style name="Theme.MyApplication" parent="android:Theme.DeviceDefault.NoActionBar" />
+    <style name="Theme.MyApplication" parent="android:Theme.DeviceDefault.NoActionBar">
+        <item name="android:colorAccent">#C5D8EE</item>
+        <item name="android:colorControlHighlight">#334B6A8A</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
 </resources>

@@ -1,0 +1,6 @@
+{
+  "name": "Browser Hunter",
+  "description": "Ultra-fast, lightweight Android web browser with Arafat AI, tab hibernation, ghost mode, and multi-thread sniper downloader.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
