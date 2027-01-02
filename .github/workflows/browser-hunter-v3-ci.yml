@@ -89,11 +89,12 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_2
+          # Constrain guest RAM to the target phone's 4 GB class; this is an emulator profile, not a physical Realme device.
           # Keep the API 36 minimum userdata partition plus its creation margin.
           disk-size: 6G
           disable-animations: true
           emulator-boot-timeout: 600
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -memory 4096
           script: bash .github/scripts/run-android16-ui-tests.sh
 
       - name: Assemble debug APK
