@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - "arafat/browser-hunter-v3"
+      - "qa/realme-c71-api36-4gb"
   pull_request:
     branches:
       - "arafat/browser-hunter-recovery"
